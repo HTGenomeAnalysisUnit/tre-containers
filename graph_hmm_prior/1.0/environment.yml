@@ -1,0 +1,64 @@
+name: base
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  # Base Jupyter / TRE environment
+  - git=2.47.0
+  - ipykernel>=6.29.5
+  - jedi-language-server>=0.41.4
+  - jupyter-resource-usage>=1.1.0
+  - jupyterlab-git>=0.50.1
+  - jupyterlab-lsp>=5.1.0
+  - jupyterlab=4.2.5
+  - notebook=7.2.2
+
+  # Python runtime & numerical libraries
+  - python>=3.10
+  - pip
+  - numpy>=1.24,<3
+  - scipy>=1.10,<2
+
+  # C/C++ build toolchain (C++11 / C++14 & R source compilation)
+  - c-compiler
+  - cxx-compiler
+  - gxx
+  - make
+
+  # R runtime & Jupyter/CRAN helpers
+  - r-base>=4.2
+  - r-irkernel
+  - r-remotes
+
+  # R packages (ECM fit, preflight, preprocessing, post-fit, standard errors)
+  - r-bit64
+  - r-data.table
+  - r-ddalpha
+  - r-dplyr
+  - r-furrr
+  - r-future
+  - r-ggalluvial
+  - r-ggplot2
+  - r-lubridate
+  - r-mclust
+  - r-mgcv
+  - r-msm
+  - r-purrr
+  - r-qgraph
+  - r-rcpp
+  - r-rcppeigen
+  - r-reticulate
+  - r-stringr
+  - r-tibble
+  - r-tidyr
+  - r-tmb
+
+  # Conda-available dependencies for CRAN-only package hmmTMB (and tmbstan)
+  - r-bh
+  - r-fmesher
+  - r-mass
+  - r-matrix
+  - r-r6
+  - r-rcppparallel
+  - r-rstan
+  - r-stanheaders
