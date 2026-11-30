@@ -19,20 +19,17 @@ ENV RETICULATE_PYTHON=/mamba_envs/bin/python
 ENV TAR=tar
 
 # Install CRAN-only R packages (tmbstan and hmmTMB) without upgrading conda-managed R packages
-RUN micromamba run -n base Rscript -e "\
-    Sys.setenv(TAR = Sys.which('tar')); \
-    options(repos = c(CRAN = 'https://cloud.r-project.org')); \
-    if (getRversion() < '4.5.0') { \
-        remotes::install_version('tmbstan', version = '1.0.9', upgrade = 'never'); \
-    } \
-    remotes::install_cran('hmmTMB', upgrade = 'never'); \
-    if (!requireNamespace('hmmTMB', quietly = TRUE)) stop('hmmTMB install failed'); \
-    cat('hmmTMB version:', as.character(packageVersion('hmmTMB')), '\n'); \
-"
+RUN micromamba run -n base Rscript \
+    -e "Sys.setenv(TAR = Sys.which('tar'))" \
+    -e "options(repos = c(CRAN = 'https://cloud.r-project.org'))" \
+    -e "if (getRversion() < '4.5.0') remotes::install_version('tmbstan', version = '1.0.9', upgrade = 'never')" \
+    -e "remotes::install_cran('hmmTMB', upgrade = 'never')" \
+    -e "if (!requireNamespace('hmmTMB', quietly = TRUE)) stop('hmmTMB install failed')" \
+    -e "message('hmmTMB version: ', packageVersion('hmmTMB'))"
 
 # Register IRkernel system-wide so R is available in JupyterLab / Notebook in the container
-RUN micromamba run -n base Rscript -e "\
-    IRkernel::installspec(name = 'ir', displayname = paste('R', getRversion()), user = FALSE) \
-" && micromamba run -n base jupyter kernelspec list
+RUN micromamba run -n base Rscript \
+    -e "IRkernel::installspec(name = 'ir', displayname = paste('R', getRversion()), user = FALSE)" && \
+    micromamba run -n base jupyter kernelspec list
 
 ENTRYPOINT ["micromamba", "run", "-n", "base"]
