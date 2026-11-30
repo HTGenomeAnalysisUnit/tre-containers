@@ -14,22 +14,15 @@ RUN micromamba install -y -n base -f /tmp/environment.yml && \
     rm -f /tmp/environment.yml && \
     micromamba clean --all --yes
 
-# Point reticulate to the base micromamba Python and avoid /bin/gtar lookup on Chainguard
+# Point pipeline & reticulate to the base micromamba Python and avoid /bin/gtar lookup on Chainguard
+ENV HMM_PYTHON=/mamba_envs/bin/python
 ENV RETICULATE_PYTHON=/mamba_envs/bin/python
 ENV TAR=tar
 
-# Install CRAN-only R packages (tmbstan and hmmTMB) without upgrading conda-managed R packages
-RUN micromamba run -n base Rscript \
-    -e "Sys.setenv(TAR = Sys.which('tar'))" \
-    -e "options(repos = c(CRAN = 'https://cloud.r-project.org'))" \
-    -e "if (getRversion() < '4.5.0') remotes::install_version('tmbstan', version = '1.0.9', upgrade = 'never')" \
-    -e "remotes::install_cran('hmmTMB', upgrade = 'never')" \
-    -e "if (!requireNamespace('hmmTMB', quietly = TRUE)) stop('hmmTMB install failed')" \
-    -e "message('hmmTMB version: ', packageVersion('hmmTMB'))"
-
-# Register IRkernel system-wide so R is available in JupyterLab / Notebook in the container
-RUN micromamba run -n base Rscript \
-    -e "IRkernel::installspec(name = 'ir', displayname = paste('R', getRversion()), user = FALSE)" && \
+# Install CRAN-only R packages (tmbstan and hmmTMB) and register IRkernel for Jupyter
+COPY install_cran.R /tmp/install_cran.R
+RUN micromamba run -n base Rscript /tmp/install_cran.R && \
+    rm -f /tmp/install_cran.R && \
     micromamba run -n base jupyter kernelspec list
 
 ENTRYPOINT ["micromamba", "run", "-n", "base"]

@@ -61,4 +61,5 @@ dependencies:
   - r-r6
   - r-rcppparallel
   - r-rstan
+  - r-rstantools
   - r-stanheaders
